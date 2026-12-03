@@ -22,11 +22,14 @@ public class TeacherInformation : MonoBehaviour
 
     void Awake()
     {
-        var issuer = Resources.Load<TextAsset>("Certificates/GlobalSignAlphaSSL2025");
-        if (issuer == null) throw new InvalidOperationException("Das SSL-Zwischenzertifikat fehlt im Projekt.");
-        var root = Resources.Load<TextAsset>("Certificates/GlobalSignRootR46");
-        if (root == null) throw new InvalidOperationException("Das SSL-Stammzertifikat fehlt im Projekt.");
-        client = SchoolHttp.CreateClient(issuer.bytes, root.bytes);
+        var handler = new HttpClientHandler();
+        // Nur für die Schul-Demo: Zertifikate dieser Domain nicht prüfen.
+        handler.ServerCertificateCustomValidationCallback = (request, certificate, chain, errors) =>
+            request.RequestUri != null
+            && request.RequestUri.Scheme == "https"
+            && request.RequestUri.Host == "www.htl-salzburg.ac.at";
+
+        client = new HttpClient(handler) { Timeout = TimeSpan.FromSeconds(20) };
     }
 
     void Start() { panel.SetActive(false); }
